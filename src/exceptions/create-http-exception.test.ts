@@ -5,7 +5,6 @@ import { createHttpException, httpExceptionFromResponse } from './create-http-ex
 import { HttpException } from './http.exception'
 import { NotFoundException } from './not-found.exception'
 import { ServiceUnavailableException } from './service-unavailable.exception'
-import { UriTooLongException } from './uri-too-long.exception'
 
 describe('createHttpException', () => {
 	test('returns the named exception for the status', () => {
@@ -18,11 +17,6 @@ describe('createHttpException', () => {
 			title: 'Not Found',
 			detail: 'No such user.',
 		})
-	})
-
-	test('maps every named status', () => {
-		expect(createHttpException({ status: 414 })).toBeInstanceOf(UriTooLongException)
-		expect(createHttpException({ status: 503 })).toBeInstanceOf(ServiceUnavailableException)
 	})
 
 	test('keeps provided members and extensions', () => {

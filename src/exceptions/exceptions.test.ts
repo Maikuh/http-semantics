@@ -5,6 +5,7 @@ import { BadGatewayException } from './bad-gateway.exception'
 import { BadRequestException } from './bad-request.exception'
 import { ConflictException } from './conflict.exception'
 import { ContentTooLargeException } from './content-too-large.exception'
+import { createHttpException } from './create-http-exception'
 import { ExpectationFailedException } from './expectation-failed.exception'
 import { ForbiddenException } from './forbidden.exception'
 import { GatewayTimeoutException } from './gateway-timeout.exception'
@@ -160,6 +161,10 @@ describe('Named exceptions', () => {
 			test('passes through extension fields', () => {
 				const ex = new Cls({ ...baseInput, errors: [{ field: 'email', message: 'required' }] })
 				expect(ex.problemDetails.errors).toEqual([{ field: 'email', message: 'required' }])
+			})
+
+			test('is created by createHttpException', () => {
+				expect(createHttpException({ status }).constructor).toBe(Cls)
 			})
 
 			test('is instanceof HttpException', () => {
