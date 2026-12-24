@@ -1,0 +1,9 @@
+{
+	// Library code must not rely on Bun or Node.js globals, so it's also checked without them
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": []
+	},
+	"include": ["src"],
+	"exclude": ["**/*.test.ts"]
+}
