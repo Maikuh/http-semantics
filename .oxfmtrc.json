@@ -8,5 +8,5 @@
 	"arrowParens": "always",
 	"sortImports": {},
 	"sortPackageJson": false,
-	"ignorePatterns": ["dist", "bun.lock"]
+	"ignorePatterns": ["dist", "docs/.vitepress/cache", "bun.lock"]
 }
