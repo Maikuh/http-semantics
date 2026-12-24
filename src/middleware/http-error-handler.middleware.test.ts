@@ -49,8 +49,8 @@ describe('expressErrorHandler', () => {
 		app.use(
 			(err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
 				fallbackReached = true
-				if (res.headersSent) return next(err)
-				res.status(500).send('fallback')
+				if (res.headersSent) next(err)
+				else res.status(500).send('fallback')
 			},
 		)
 		await new Promise<void>((resolve) => {
