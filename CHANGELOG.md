@@ -3,7 +3,7 @@
 Versions before 0.5.0 are described in the
 [GitHub releases](https://github.com/Maikuh/http-semantics/releases).
 
-## Unreleased
+## 0.5.0 (2026-12-24)
 
 ### Breaking changes
 
