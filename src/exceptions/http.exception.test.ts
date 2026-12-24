@@ -65,6 +65,15 @@ describe('HttpException', () => {
 		expect(ex.cause).toBe(rootCause)
 	})
 
+	test('subclasses of named exceptions keep their own name', () => {
+		class UserNotFound extends NotFoundException {}
+		class QuotaExceeded extends HttpException {}
+		expect(new UserNotFound(baseInput).name).toBe('UserNotFound')
+		expect(new QuotaExceeded({ ...baseInput, status: 403, title: 'T', detail: 'D' }).name).toBe(
+			'QuotaExceeded',
+		)
+	})
+
 	test('subclass instanceof checks work', () => {
 		const ex = new NotFoundException(baseInput)
 		expect(ex).toBeInstanceOf(HttpException)

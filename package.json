@@ -49,6 +49,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
+		"generate": "bun scripts/generate-exceptions.ts && oxfmt src/exceptions",
 		"build": "bun --bun tsdown",
 		"postbuild": "find dist -type f -empty -delete",
 		"check:package": "publint && attw --pack . --profile esm-only && node scripts/smoke-test.js",

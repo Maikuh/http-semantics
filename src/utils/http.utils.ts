@@ -1,8 +1,10 @@
-import { HttpException } from '../exceptions/http.exception'
+import { HTTP_EXCEPTION_BRAND } from '../exceptions/http-exception.brand'
+import type { HttpException } from '../exceptions/http.exception'
 import type { ProblemDetails } from '../types/problem-details.type'
 
 /**
- * Type guard — narrows `unknown` to `HttpException`.
+ * Type guard — narrows `unknown` to `HttpException`. Unlike `instanceof`, it also recognizes
+ * exceptions created by another installed copy of this package.
  *
  * @example
  * ```ts
@@ -14,7 +16,7 @@ import type { ProblemDetails } from '../types/problem-details.type'
  * ```
  */
 export function isHttpException(error: unknown): error is HttpException {
-	return error instanceof HttpException
+	return typeof error === 'object' && error !== null && HTTP_EXCEPTION_BRAND in error
 }
 
 /**

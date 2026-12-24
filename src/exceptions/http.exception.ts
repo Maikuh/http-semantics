@@ -1,5 +1,6 @@
 import type { HttpExceptionOptions } from '../types/http-exception-options.type'
 import type { ProblemDetails } from '../types/problem-details.type'
+import { HTTP_EXCEPTION_BRAND } from './http-exception.brand'
 
 /**
  * Base HTTP exception class, extended by every named HTTP exception.
@@ -34,15 +35,15 @@ export class HttpException<
 			options && 'cause' in options ? { cause: options.cause } : undefined,
 		)
 
-		// Fixes subclass `instanceof` checks when transpiled to pre-ES2015 environments.
-		Object.setPrototypeOf(this, new.target.prototype)
-
 		// Copy so later mutations of the caller's objects don't leak into the exception.
 		this.problemDetails = { ...problemDetails }
 		this.headers = { ...options?.headers }
 
-		// Use the subclass constructor name (e.g. 'NotFoundException').
-		this.name = new.target.name
+		// The base name is explicit so it survives minifiers that rename classes.
+		this.name = new.target === HttpException ? 'HttpException' : new.target.name
+
+		// Non-enumerable, so it doesn't show up when the exception is logged or compared.
+		Object.defineProperty(this, HTTP_EXCEPTION_BRAND, { value: true })
 	}
 
 	/**

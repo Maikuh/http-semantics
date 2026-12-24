@@ -21,6 +21,12 @@ describe('isHttpException', () => {
 		expect(isHttpException(new NotFoundException(baseInput))).toBe(true))
 	test('returns false for plain Error', () =>
 		expect(isHttpException(new Error('oops'))).toBe(false))
+	test('returns true for exceptions of another copy of the package', () => {
+		const foreign = Object.assign(new Error('x'), {
+			[Symbol.for('http-semantics.HttpException')]: true,
+		})
+		expect(isHttpException(foreign)).toBe(true)
+	})
 	test('returns false for null', () => expect(isHttpException(null)).toBe(false))
 	test('returns false for string', () => expect(isHttpException('error')).toBe(false))
 })
