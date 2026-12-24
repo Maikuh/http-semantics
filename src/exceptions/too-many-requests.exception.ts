@@ -2,7 +2,7 @@
 import { HttpStatusPhrase } from '../enums/http-status-phrase.enum'
 import { HttpStatus } from '../enums/http-status.enum'
 import type { RetryAfterOptions } from '../types/http-exception-options.type'
-import type { ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
+import type { NoExtensions, ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { HttpException } from './http.exception'
 import { buildProblemDetails, formatRetryAfter, withHeaders } from './problem-details.builder'
 
@@ -12,10 +12,10 @@ import { buildProblemDetails, formatRetryAfter, withHeaders } from './problem-de
  * @see https://www.rfc-editor.org/rfc/rfc6585#section-4
  */
 export class TooManyRequestsException<
-	TExtensions extends Record<string, unknown> = Record<string, unknown>,
+	TExtensions extends Record<string, unknown> = NoExtensions,
 > extends HttpException<TExtensions> {
 	constructor(
-		problemDetails: ProblemDetailsWithSomeDefaults<TExtensions>,
+		problemDetails: ProblemDetailsWithSomeDefaults<NoInfer<TExtensions>>,
 		{ retryAfter, ...options }: RetryAfterOptions = {},
 	) {
 		super(

@@ -2,7 +2,7 @@
 import { HttpStatusPhrase } from '../enums/http-status-phrase.enum'
 import { HttpStatus } from '../enums/http-status.enum'
 import type { HttpExceptionOptions } from '../types/http-exception-options.type'
-import type { ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
+import type { NoExtensions, ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { HttpException } from './http.exception'
 import { buildProblemDetails } from './problem-details.builder'
 
@@ -12,10 +12,10 @@ import { buildProblemDetails } from './problem-details.builder'
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.6.5
  */
 export class GatewayTimeoutException<
-	TExtensions extends Record<string, unknown> = Record<string, unknown>,
+	TExtensions extends Record<string, unknown> = NoExtensions,
 > extends HttpException<TExtensions> {
 	constructor(
-		problemDetails: ProblemDetailsWithSomeDefaults<TExtensions>,
+		problemDetails: ProblemDetailsWithSomeDefaults<NoInfer<TExtensions>>,
 		options?: HttpExceptionOptions,
 	) {
 		super(

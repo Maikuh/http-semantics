@@ -1,6 +1,7 @@
 import { HTTP_EXCEPTION_BRAND } from '../exceptions/http-exception.brand'
 import type { HttpException } from '../exceptions/http.exception'
 import type { ProblemDetails } from '../types/problem-details.type'
+import { isClientErrorStatus, isServerErrorStatus } from './status.utils'
 
 /**
  * Type guard — narrows `unknown` to `HttpException`. Unlike `instanceof`, it also recognizes
@@ -15,30 +16,24 @@ import type { ProblemDetails } from '../types/problem-details.type'
  * }
  * ```
  */
-export function isHttpException(error: unknown): error is HttpException {
+export function isHttpException(error: unknown): error is HttpException<Record<string, unknown>> {
 	return typeof error === 'object' && error !== null && HTTP_EXCEPTION_BRAND in error
 }
 
 /**
- * Type guard — narrows to a 4xx `HttpException` (client error).
+ * Type guard — narrows to a 4xx `HttpException` (client error). For status codes, use
+ * {@link isClientErrorStatus}.
  */
-export function isClientError(error: unknown): error is HttpException {
-	return (
-		isHttpException(error) &&
-		error.problemDetails.status >= 400 &&
-		error.problemDetails.status < 500
-	)
+export function isClientError(error: unknown): error is HttpException<Record<string, unknown>> {
+	return isHttpException(error) && isClientErrorStatus(error.problemDetails.status)
 }
 
 /**
- * Type guard — narrows to a 5xx `HttpException` (server error).
+ * Type guard — narrows to a 5xx `HttpException` (server error). For status codes, use
+ * {@link isServerErrorStatus}.
  */
-export function isServerError(error: unknown): error is HttpException {
-	return (
-		isHttpException(error) &&
-		error.problemDetails.status >= 500 &&
-		error.problemDetails.status < 600
-	)
+export function isServerError(error: unknown): error is HttpException<Record<string, unknown>> {
+	return isHttpException(error) && isServerErrorStatus(error.problemDetails.status)
 }
 
 /**

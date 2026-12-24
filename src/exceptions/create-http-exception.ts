@@ -1,6 +1,5 @@
 import { HttpStatus } from '../enums/http-status.enum'
 import type { HttpExceptionOptions } from '../types/http-exception-options.type'
-import type { HttpStatusCode } from '../types/http-status-code.type'
 import type { ProblemDetails, ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { getStatusPhrase } from '../utils/status.utils'
 import { BadGatewayException } from './bad-gateway.exception'
@@ -40,7 +39,7 @@ import { UriTooLongException } from './uri-too-long.exception'
 type NamedExceptionConstructor = new (
 	problemDetails: ProblemDetailsWithSomeDefaults,
 	options?: HttpExceptionOptions,
-) => HttpException
+) => HttpException<Record<string, unknown>>
 
 const exceptionsByStatus: Partial<Record<number, NamedExceptionConstructor>> = {
 	[HttpStatus.BAD_GATEWAY]: BadGatewayException,
@@ -118,7 +117,7 @@ function assertErrorStatus(status: number): void {
 export function createHttpException(
 	{ status, type = 'about:blank', instance, title, detail, ...extensions }: HttpExceptionInit,
 	options?: HttpExceptionOptions,
-): HttpException {
+): HttpException<Record<string, unknown>> {
 	assertErrorStatus(status)
 
 	const Exception = exceptionsByStatus[status]
@@ -128,14 +127,13 @@ export function createHttpException(
 
 	const problemDetails: ProblemDetails = {
 		type,
-		// Codes outside `HttpStatus` are still valid HTTP; the union only lists registered ones.
-		status: status as HttpStatusCode,
+		status,
 		title: title || (getStatusPhrase(status) ?? (status < 500 ? 'Client Error' : 'Server Error')),
 		detail: detail ?? DEFAULT_DETAILS[status < 500 ? 'client' : 'server'],
 		...(instance === undefined ? {} : { instance }),
 		...extensions,
 	}
-	return new HttpException(problemDetails, options)
+	return new HttpException<Record<string, unknown>>(problemDetails, options)
 }
 
 /** Minimal `Response` shape read by {@link httpExceptionFromResponse} (e.g. a fetch `Response`). */
@@ -201,7 +199,7 @@ function parseProblemMembers(text: string): Omit<HttpExceptionInit, 'status'> {
 export async function httpExceptionFromResponse(
 	response: ResponseLike,
 	options?: HttpExceptionOptions,
-): Promise<HttpException> {
+): Promise<HttpException<Record<string, unknown>>> {
 	assertErrorStatus(response.status)
 
 	let members: Omit<HttpExceptionInit, 'status'> = {}

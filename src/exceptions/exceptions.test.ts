@@ -139,7 +139,7 @@ describe('Named exceptions', () => {
 			})
 
 			test('ignores a caller-provided status', () => {
-				const ex = new Cls({ ...baseInput, status: 299 })
+				const ex = new Cls<{ status: number }>({ ...baseInput, status: 299 })
 				expect<number>(ex.problemDetails.status).toBe(status)
 			})
 
@@ -159,7 +159,10 @@ describe('Named exceptions', () => {
 			})
 
 			test('passes through extension fields', () => {
-				const ex = new Cls({ ...baseInput, errors: [{ field: 'email', message: 'required' }] })
+				const ex = new Cls<{ errors: unknown[] }>({
+					...baseInput,
+					errors: [{ field: 'email', message: 'required' }],
+				})
 				expect(ex.problemDetails.errors).toEqual([{ field: 'email', message: 'required' }])
 			})
 
@@ -197,8 +200,14 @@ describe('Typed extensions', () => {
 		expect(field).toBe('email')
 	})
 
+	test('undeclared members are type errors', () => {
+		// @ts-expect-error -- misspelled `detail`
+		const ex = new NotFoundException({ ...baseInput, detial: 'x' })
+		expect(ex.problemDetails).toHaveProperty('detial')
+	})
+
 	test('serializes standard members first, then extensions', () => {
-		const ex = new NotFoundException({ ...baseInput, resourceId: 42 })
+		const ex = new NotFoundException<{ resourceId: number }>({ ...baseInput, resourceId: 42 })
 		expect(Object.keys(ex.toJSON())).toEqual([
 			'type',
 			'status',

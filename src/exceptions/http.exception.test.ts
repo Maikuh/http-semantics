@@ -24,6 +24,11 @@ describe('HttpException', () => {
 		expect(ex.problemDetails.detail).toBe('Something was wrong.')
 	})
 
+	test('accepts status codes without a named exception', () => {
+		const ex = new HttpException({ ...baseInput, status: 423, title: 'Locked', detail: 'D' })
+		expect(ex.problemDetails.status).toBe(423)
+	})
+
 	test('message is "<title> - <detail>"', () => {
 		const ex = new HttpException({
 			...baseInput,

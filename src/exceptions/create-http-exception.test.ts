@@ -89,7 +89,11 @@ describe('httpExceptionFromResponse', () => {
 	})
 
 	test('round-trips an exception serialized by this library', async () => {
-		const original = new NotFoundException({ type: '/p', instance: '/i', extra: true })
+		const original = new NotFoundException<{ extra: boolean }>({
+			type: '/p',
+			instance: '/i',
+			extra: true,
+		})
 		const res = new Response(JSON.stringify(original), {
 			status: 404,
 			headers: { 'Content-Type': 'application/problem+json' },

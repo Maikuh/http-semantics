@@ -2,7 +2,7 @@
 import { HttpStatusPhrase } from '../enums/http-status-phrase.enum'
 import { HttpStatus } from '../enums/http-status.enum'
 import type { ProxyAuthenticationRequiredOptions } from '../types/http-exception-options.type'
-import type { ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
+import type { NoExtensions, ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { HttpException } from './http.exception'
 import { buildProblemDetails, joinHeaderValues, withHeaders } from './problem-details.builder'
 
@@ -12,10 +12,10 @@ import { buildProblemDetails, joinHeaderValues, withHeaders } from './problem-de
  * @see https://www.rfc-editor.org/rfc/rfc9110#section-15.5.8
  */
 export class ProxyAuthenticationRequiredException<
-	TExtensions extends Record<string, unknown> = Record<string, unknown>,
+	TExtensions extends Record<string, unknown> = NoExtensions,
 > extends HttpException<TExtensions> {
 	constructor(
-		problemDetails: ProblemDetailsWithSomeDefaults<TExtensions>,
+		problemDetails: ProblemDetailsWithSomeDefaults<NoInfer<TExtensions>>,
 		{ proxyAuthenticate, ...options }: ProxyAuthenticationRequiredOptions = {},
 	) {
 		super(

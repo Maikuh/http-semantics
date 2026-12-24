@@ -27,8 +27,10 @@ const baseInput = {
 
 const silentLogger = { level: 'silent' } as const
 
-class RedactedException extends NotFoundException {
-	override toJSON(): NotFoundException['problemDetails'] {
+type Secret = { secret?: string }
+
+class RedactedException extends NotFoundException<Secret> {
+	override toJSON(): NotFoundException<Secret>['problemDetails'] {
 		return { ...super.toJSON(), secret: undefined }
 	}
 }

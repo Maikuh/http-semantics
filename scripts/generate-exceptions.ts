@@ -238,7 +238,7 @@ function render({ key, rfc, detail, option }: Definition): { fileName: string; s
 import { HttpStatusPhrase } from '../enums/http-status-phrase.enum'
 import { HttpStatus } from '../enums/http-status.enum'
 import type { ${optionsType} } from '../types/http-exception-options.type'
-import type { ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
+import type { NoExtensions, ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { HttpException } from './http.exception'
 import { ${['buildProblemDetails', ...helpers].join(', ')} } from './problem-details.builder'
 
@@ -248,10 +248,10 @@ import { ${['buildProblemDetails', ...helpers].join(', ')} } from './problem-det
  * @see https://www.rfc-editor.org/rfc/${rfc}
  */
 export class ${className}<
-	TExtensions extends Record<string, unknown> = Record<string, unknown>,
+	TExtensions extends Record<string, unknown> = NoExtensions,
 > extends HttpException<TExtensions> {
 	constructor(
-		problemDetails: ProblemDetailsWithSomeDefaults<TExtensions>,
+		problemDetails: ProblemDetailsWithSomeDefaults<NoInfer<TExtensions>>,
 		${option ? `{ ${option.name}, ...options }: ${optionsType} = {}` : `options?: ${optionsType}`},
 	) {
 		super(

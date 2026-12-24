@@ -1,16 +1,16 @@
 import type { HttpExceptionOptions } from '../types/http-exception-options.type'
-import type { ProblemDetails } from '../types/problem-details.type'
+import type { NoExtensions, ProblemDetails } from '../types/problem-details.type'
 import { HTTP_EXCEPTION_BRAND } from './http-exception.brand'
 
 /**
  * Base HTTP exception class, extended by every named HTTP exception.
  *
  * The generic parameter `TExtensions` types the RFC 9457 extension members carried in
- * `problemDetails`.
+ * `problemDetails`. It must be given explicitly to pass any.
  *
  * @example
  * ```ts
- * throw new HttpException({
+ * throw new HttpException<{ balance: number }>({
  *   type: 'https://example.com/problems/out-of-credit',
  *   instance: '/account/12345/msgs/abc',
  *   status: 403,
@@ -21,7 +21,7 @@ import { HTTP_EXCEPTION_BRAND } from './http-exception.brand'
  * ```
  */
 export class HttpException<
-	TExtensions extends Record<string, unknown> = Record<string, unknown>,
+	TExtensions extends Record<string, unknown> = NoExtensions,
 > extends Error {
 	/** The RFC 9457 problem details, used as the response body. */
 	problemDetails: ProblemDetails<TExtensions>
@@ -29,7 +29,10 @@ export class HttpException<
 	/** Response header fields to send along with the problem details (e.g. `Retry-After`). */
 	headers: Record<string, string>
 
-	constructor(problemDetails: ProblemDetails<TExtensions>, options?: HttpExceptionOptions) {
+	constructor(
+		problemDetails: ProblemDetails<NoInfer<TExtensions>>,
+		options?: HttpExceptionOptions,
+	) {
 		super(
 			`${problemDetails.title} - ${problemDetails.detail}`,
 			options && 'cause' in options ? { cause: options.cause } : undefined,

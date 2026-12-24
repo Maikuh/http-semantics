@@ -5,9 +5,11 @@ import { NotFoundException } from '../exceptions/not-found.exception'
 import { getProblemDetails, isClientError, isHttpException, isServerError } from './http.utils'
 import {
 	getStatusPhrase,
+	isClientErrorStatus,
 	isHttpStatusCode,
 	isInformational,
 	isRedirect,
+	isServerErrorStatus,
 	isSuccess,
 } from './status.utils'
 
@@ -50,6 +52,14 @@ describe('isInformational / isSuccess / isRedirect', () => {
 	test('100 is informational', () => expect(isInformational(100)).toBe(true))
 	test('200 is success', () => expect(isSuccess(200)).toBe(true))
 	test('301 is redirect', () => expect(isRedirect(301)).toBe(true))
+	test('404 is a client error status', () => {
+		expect(isClientErrorStatus(404)).toBe(true)
+		expect(isClientErrorStatus(500)).toBe(false)
+	})
+	test('503 is a server error status', () => {
+		expect(isServerErrorStatus(503)).toBe(true)
+		expect(isServerErrorStatus(404)).toBe(false)
+	})
 	test('400 is not redirect', () => expect(isRedirect(400)).toBe(false))
 })
 

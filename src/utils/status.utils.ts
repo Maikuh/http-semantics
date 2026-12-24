@@ -24,7 +24,21 @@ export function isRedirect(status: number): boolean {
 }
 
 /**
- * Returns the RFC 9110 reason phrase for a status code, or `undefined` if the code is unknown.
+ * Returns `true` for 4xx status codes.
+ */
+export function isClientErrorStatus(status: number): boolean {
+	return status >= 400 && status < 500
+}
+
+/**
+ * Returns `true` for 5xx status codes.
+ */
+export function isServerErrorStatus(status: number): boolean {
+	return status >= 500 && status < 600
+}
+
+/**
+ * Returns the standard reason phrase for a status code, or `undefined` if the code is unknown.
  *
  * @example
  * ```ts
