@@ -23,6 +23,7 @@ import { NotFoundException } from './not-found.exception'
 import { NotImplementedException } from './not-implemented.exception'
 import { PreconditionFailedException } from './precondition-failed.exception'
 import { PreconditionRequiredException } from './precondition-required.exception'
+import { mergeHeaders } from './problem-details.builder'
 import { ProxyAuthenticationRequiredException } from './proxy-authentication-required.exception'
 import { RangeNotSatisfiableException } from './range-not-satisfiable.exception'
 import { RequestHeaderFieldsTooLargeException } from './request-header-fields-too-large.exception'
@@ -141,12 +142,14 @@ export function createHttpException(
 export type ResponseLike = {
 	status: number
 	headers: { get(name: string): string | null }
+	body?: { cancel(): Promise<void> } | null
 	text(): Promise<string>
 }
 
 /** Response headers carried over to `error.headers`. */
 const FORWARDED_HEADERS = [
 	'Allow',
+	'Content-Range',
 	'Proxy-Authenticate',
 	'Retry-After',
 	'Upgrade',
@@ -164,11 +167,28 @@ function readProblemMembers(body: unknown): Omit<HttpExceptionInit, 'status'> {
 	return members
 }
 
+function parseProblemMembers(text: string): Omit<HttpExceptionInit, 'status'> {
+	try {
+		return readProblemMembers(JSON.parse(text))
+	} catch {
+		// Not valid JSON: fall back to the status code alone.
+		return {}
+	}
+}
+
 /**
  * Rebuilds an exception from an HTTP error response, e.g. on the client side of an API that
  * uses this library. Problem details bodies (`application/problem+json` or any JSON) are
- * parsed; otherwise the exception is built from the status code alone. `Retry-After`, `Allow`,
- * `WWW-Authenticate`, `Proxy-Authenticate` and `Upgrade` are copied to `error.headers`.
+ * parsed; otherwise the exception is built from the status code alone and the unread body is
+ * cancelled, so clone the response first if you need it. `Retry-After`, `Allow`,
+ * `Content-Range`, `WWW-Authenticate`, `Proxy-Authenticate` and `Upgrade` are copied to
+ * `error.headers`.
+ *
+ * Don't rethrow the result from a server's request handler: its details and headers describe
+ * the upstream API, and would be sent to your own clients. Use it as the `cause` of a new
+ * exception instead.
+ *
+ * Rejects with the original error if the body can't be read (e.g. an aborted request).
  *
  * @throws {RangeError} if the response status is not 4xx/5xx.
  *
@@ -182,13 +202,14 @@ export async function httpExceptionFromResponse(
 	response: ResponseLike,
 	options?: HttpExceptionOptions,
 ): Promise<HttpException> {
+	assertErrorStatus(response.status)
+
 	let members: Omit<HttpExceptionInit, 'status'> = {}
-	if (response.headers.get('Content-Type')?.includes('json')) {
-		try {
-			members = readProblemMembers(JSON.parse(await response.text()))
-		} catch {
-			// Not valid JSON: fall back to the status code alone.
-		}
+	if (response.headers.get('Content-Type')?.toLowerCase().includes('json')) {
+		members = parseProblemMembers(await response.text())
+	} else {
+		// Frees the connection. Not awaited: cancelling a cloned body waits for the other clone.
+		response.body?.cancel().catch(() => {})
 	}
 
 	const headers: Record<string, string> = {}
@@ -199,6 +220,6 @@ export async function httpExceptionFromResponse(
 
 	return createHttpException(
 		{ ...members, status: response.status },
-		{ ...options, headers: { ...headers, ...options?.headers } },
+		{ ...options, headers: mergeHeaders(headers, options?.headers) },
 	)
 }

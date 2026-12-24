@@ -133,6 +133,48 @@ describe('httpExceptionFromResponse', () => {
 		expect(await httpExceptionFromResponse(res)).toBeInstanceOf(BadRequestException)
 	})
 
+	test('matches the JSON content type case-insensitively', async () => {
+		const res = new Response(JSON.stringify({ detail: 'Custom.' }), {
+			status: 404,
+			headers: { 'Content-Type': 'application/Problem+JSON' },
+		})
+		expect((await httpExceptionFromResponse(res)).problemDetails.detail).toBe('Custom.')
+	})
+
+	test('rejects when the body cannot be read', async () => {
+		const res = new Response('{}', {
+			status: 404,
+			headers: { 'Content-Type': 'application/json' },
+		})
+		await res.text()
+		const error: unknown = await httpExceptionFromResponse(res).catch((e: unknown) => e)
+		expect(error).toBeInstanceOf(TypeError)
+	})
+
+	test('cancels bodies it does not read', async () => {
+		let cancelled = false
+		const body = new ReadableStream({
+			cancel() {
+				cancelled = true
+			},
+		})
+		await httpExceptionFromResponse(new Response(body, { status: 502 }))
+		expect(cancelled).toBe(true)
+	})
+
+	test('leaves a cloned response readable', async () => {
+		const res = new Response('<h1>Bad Gateway</h1>', { status: 502 })
+		const clone = res.clone()
+		await httpExceptionFromResponse(res)
+		expect(await clone.text()).toBe('<h1>Bad Gateway</h1>')
+	})
+
+	test('leaves the body of successful responses untouched', async () => {
+		const res = new Response('ok', { status: 200 })
+		await httpExceptionFromResponse(res).catch(() => {})
+		expect(await res.text()).toBe('ok')
+	})
+
 	test('drops standard members with the wrong type', async () => {
 		const res = new Response(JSON.stringify({ title: 42, detail: ['x'], type: null }), {
 			status: 400,
@@ -151,6 +193,13 @@ describe('httpExceptionFromResponse', () => {
 		})
 		const ex = await httpExceptionFromResponse(res, { headers: { 'X-Mine': '1' } })
 		expect(ex.headers).toEqual({ 'Retry-After': '30', 'X-Mine': '1' })
+	})
+
+	test('copies Content-Range', async () => {
+		const res = new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */10' } })
+		expect((await httpExceptionFromResponse(res)).headers).toEqual({
+			'Content-Range': 'bytes */10',
+		})
 	})
 
 	test('rejects successful responses', async () => {
