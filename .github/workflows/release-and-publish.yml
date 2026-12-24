@@ -27,6 +27,9 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: bun ci
+      - name: Changelog has an entry for this version
+        run: bun scripts/release-notes.ts "$GITHUB_REF_NAME"
+        if: "!contains(github.ref_name, '-')"
       # `prepublishOnly` runs format/lint/typecheck/tests and the build
       - name: Publish to npm (pre-release)
         run: npm publish --tag next
@@ -42,8 +45,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Write release notes
+        run: bun scripts/release-notes.ts "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+        if: "!contains(github.ref_name, '-')"
       - name: Release
         uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           prerelease: ${{ contains(github.ref_name, '-') }}
+          body_path: ${{ !contains(github.ref_name, '-') && format('{0}/release-notes.md', runner.temp) || '' }}
+          # Appended to the changelog entry: merged pull requests and the comparison link
           generate_release_notes: true
