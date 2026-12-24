@@ -29,6 +29,12 @@
 	"ignorePatterns": ["dist"],
 	"overrides": [
 		{
+			"files": ["scripts/**"],
+			"rules": {
+				"no-await-in-loop": "off"
+			}
+		},
+		{
 			"files": ["**/*.test.ts"],
 			"rules": {
 				"typescript/no-unsafe-enum-assignment": "off",
