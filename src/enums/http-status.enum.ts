@@ -1,7 +1,7 @@
 /**
- * HTTP Status Codes (RFC 9110 — HTTP Semantics)
+ * HTTP status codes from RFC 9110, plus 428, 429, 431 and 511 (RFC 6585) and 451 (RFC 7725).
  *
- * All descriptions are taken verbatim from RFC 9110.
+ * Descriptions are summaries; the RFCs are the reference.
  */
 export enum HttpStatus {
 	/* =========================

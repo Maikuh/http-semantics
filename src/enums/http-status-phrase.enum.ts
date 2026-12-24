@@ -1,5 +1,5 @@
 /**
- * Human-readable HTTP status reason phrases (RFC 9110)
+ * Human-readable HTTP status reason phrases (RFC 9110, RFC 6585 and RFC 7725)
  */
 export enum HttpStatusPhrase {
 	// 1xx Informational
