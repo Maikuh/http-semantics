@@ -26,7 +26,7 @@
 	"env": {
 		"builtin": true
 	},
-	"ignorePatterns": ["dist"],
+	"ignorePatterns": ["dist", "docs/.vitepress/cache"],
 	"overrides": [
 		{
 			"files": ["scripts/**"],
