@@ -83,6 +83,11 @@ describe('retryAfter', () => {
 		)
 	})
 
+	test('rejects invalid dates', () => {
+		const retryAfter = new Date('invalid')
+		expect(() => new TooManyRequestsException(baseInput, { retryAfter })).toThrow(RangeError)
+	})
+
 	test('is omitted when not given', () => {
 		expect(new TooManyRequestsException(baseInput).headers).toEqual({})
 	})
@@ -93,6 +98,14 @@ describe('retryAfter', () => {
 			headers: { 'Retry-After': '99', 'X-Other': 'kept' },
 		})
 		expect(ex.headers).toEqual({ 'Retry-After': '10', 'X-Other': 'kept' })
+	})
+
+	test('replaces the same header written in another case', () => {
+		const ex = new TooManyRequestsException(baseInput, {
+			retryAfter: 10,
+			headers: { 'retry-after': '99' },
+		})
+		expect(ex.headers).toEqual({ 'Retry-After': '10' })
 	})
 })
 
@@ -122,7 +135,15 @@ describe('Challenge and list headers', () => {
 
 	test('UpgradeRequiredException sets Upgrade', () => {
 		const ex = new UpgradeRequiredException(baseInput, { upgrade: ['HTTP/3.0'] })
-		expect(ex.headers.Upgrade).toBe('HTTP/3.0')
+		expect(ex.headers).toEqual({ Upgrade: 'HTTP/3.0', Connection: 'Upgrade' })
+	})
+
+	test('empty lists are omitted where the header cannot be empty', () => {
+		expect(new UnauthorizedException(baseInput, { wwwAuthenticate: [] }).headers).toEqual({})
+		expect(
+			new ProxyAuthenticationRequiredException(baseInput, { proxyAuthenticate: [] }).headers,
+		).toEqual({})
+		expect(new UpgradeRequiredException(baseInput, { upgrade: [] }).headers).toEqual({})
 	})
 })
 

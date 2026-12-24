@@ -47,10 +47,18 @@ describe('createHttpException', () => {
 		expect(ex.constructor).toBe(HttpException)
 		expect<number>(ex.problemDetails.status).toBe(418)
 		expect(ex.problemDetails.title).toBe('Client Error')
+		expect(ex.problemDetails.detail).toMatch(/^\S.*\.$/)
 	})
 
 	test('uses the phrase of known codes without a named class', () => {
 		expect(createHttpException({ status: 402 }).problemDetails.title).toBe('Payment Required')
+	})
+
+	test('replaces an empty title with the default one', () => {
+		expect(createHttpException({ status: 402, title: '' }).problemDetails.title).toBe(
+			'Payment Required',
+		)
+		expect(createHttpException({ status: 404, title: '' }).problemDetails.title).toBe('Not Found')
 	})
 
 	test('forwards options', () => {

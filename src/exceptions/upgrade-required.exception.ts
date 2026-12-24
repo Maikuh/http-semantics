@@ -25,7 +25,10 @@ export class UpgradeRequiredException<
 				HttpStatusPhrase.UPGRADE_REQUIRED,
 				'The server refuses to perform the request using the current protocol but might be willing to do so after upgrading to a different protocol.',
 			),
-			withHeaders(options, { Upgrade: joinHeaderValues(upgrade) }),
+			withHeaders(options, {
+				Upgrade: joinHeaderValues(upgrade),
+				Connection: upgrade?.length ? 'Upgrade' : undefined,
+			}),
 		)
 
 		// Survives minifiers that rename classes, while subclasses keep their own name.

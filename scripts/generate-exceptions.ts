@@ -47,7 +47,7 @@ const definitions: Definition[] = [
 		option: {
 			name: 'allow',
 			type: 'MethodNotAllowedOptions',
-			headers: `{ Allow: joinHeaderValues(allow) }`,
+			headers: `{ Allow: allow?.join(', ') }`,
 		},
 	},
 	{
@@ -149,7 +149,7 @@ const definitions: Definition[] = [
 		option: {
 			name: 'upgrade',
 			type: 'UpgradeRequiredOptions',
-			headers: `{ Upgrade: joinHeaderValues(upgrade) }`,
+			headers: `{ Upgrade: joinHeaderValues(upgrade), Connection: upgrade?.length ? 'Upgrade' : undefined }`,
 		},
 	},
 	{

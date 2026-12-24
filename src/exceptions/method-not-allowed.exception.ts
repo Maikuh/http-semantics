@@ -4,7 +4,7 @@ import { HttpStatus } from '../enums/http-status.enum'
 import type { MethodNotAllowedOptions } from '../types/http-exception-options.type'
 import type { ProblemDetailsWithSomeDefaults } from '../types/problem-details.type'
 import { HttpException } from './http.exception'
-import { buildProblemDetails, joinHeaderValues, withHeaders } from './problem-details.builder'
+import { buildProblemDetails, withHeaders } from './problem-details.builder'
 
 /**
  * 405 Method Not Allowed
@@ -25,7 +25,7 @@ export class MethodNotAllowedException<
 				HttpStatusPhrase.METHOD_NOT_ALLOWED,
 				'The method specified in the request is not supported for the resource.',
 			),
-			withHeaders(options, { Allow: joinHeaderValues(allow) }),
+			withHeaders(options, { Allow: allow?.join(', ') }),
 		)
 
 		// Survives minifiers that rename classes, while subclasses keep their own name.

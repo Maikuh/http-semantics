@@ -27,8 +27,29 @@ export function buildProblemDetails<TExtensions extends Record<string, unknown>>
 }
 
 /**
+ * Merges header records, comparing names case-insensitively. Values in `overrides` win, and
+ * undefined ones are skipped. Not part of the public API.
+ *
+ * @internal
+ */
+export function mergeHeaders(
+	base: Record<string, string> | undefined,
+	overrides: Record<string, string | undefined> | undefined,
+): Record<string, string> {
+	const merged: Record<string, string> = { ...base }
+	for (const [name, value] of Object.entries(overrides ?? {})) {
+		if (value === undefined) continue
+		for (const existing of Object.keys(merged)) {
+			if (existing.toLowerCase() === name.toLowerCase()) delete merged[existing]
+		}
+		merged[name] = value
+	}
+	return merged
+}
+
+/**
  * Merges header values derived from typed options (e.g. `retryAfter`) into
- * `options.headers`. Undefined values are skipped. Not part of the public API.
+ * `options.headers`. Not part of the public API.
  *
  * @internal
  */
@@ -36,11 +57,7 @@ export function withHeaders(
 	options: HttpExceptionOptions,
 	headers: Record<string, string | undefined>,
 ): HttpExceptionOptions {
-	const merged: Record<string, string> = { ...options.headers }
-	for (const [name, value] of Object.entries(headers)) {
-		if (value !== undefined) merged[name] = value
-	}
-	return { ...options, headers: merged }
+	return { ...options, headers: mergeHeaders(options.headers, headers) }
 }
 
 /**
@@ -50,7 +67,10 @@ export function withHeaders(
  */
 export function formatRetryAfter(retryAfter: number | Date | undefined): string | undefined {
 	if (retryAfter === undefined) return undefined
-	if (retryAfter instanceof Date) return retryAfter.toUTCString()
+	if (retryAfter instanceof Date) {
+		if (Number.isNaN(retryAfter.getTime())) throw new RangeError('retryAfter is an invalid date')
+		return retryAfter.toUTCString()
+	}
 	if (!Number.isFinite(retryAfter) || retryAfter < 0) {
 		throw new RangeError(`retryAfter must be a non-negative number of seconds, got ${retryAfter}`)
 	}
@@ -71,13 +91,13 @@ export function formatUnsatisfiedRange(completeLength: number | undefined): stri
 }
 
 /**
- * Joins list-based header values (e.g. `Allow`, `WWW-Authenticate`).
+ * Joins list-based header values (e.g. `WWW-Authenticate`). Returns `undefined` for empty ones,
+ * which these headers don't allow.
  *
  * @internal
  */
 export function joinHeaderValues(
 	value: string | readonly string[] | undefined,
 ): string | undefined {
-	if (value === undefined) return undefined
-	return typeof value === 'string' ? value : value.join(', ')
+	return (typeof value === 'string' ? value : value?.join(', ')) || undefined
 }

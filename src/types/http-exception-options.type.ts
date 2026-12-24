@@ -69,7 +69,7 @@ export type MethodNotAllowedOptions = HttpExceptionOptions & {
 export type UpgradeRequiredOptions = HttpExceptionOptions & {
 	/**
 	 * Sets the `Upgrade` header, which RFC 9110 requires on 426 responses
-	 * (e.g. `['HTTP/3.0']`).
+	 * (e.g. `['HTTP/3.0']`), along with the `Connection: Upgrade` header it must come with.
 	 *
 	 * @see https://www.rfc-editor.org/rfc/rfc9110#section-7.8
 	 */

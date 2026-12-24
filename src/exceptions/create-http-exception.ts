@@ -75,6 +75,12 @@ const exceptionsByStatus: Partial<Record<number, NamedExceptionConstructor>> = {
 	[HttpStatus.URI_TOO_LONG]: UriTooLongException,
 }
 
+/** Default `detail` of codes without a named class. */
+const DEFAULT_DETAILS = {
+	client: 'The server could not process the request due to a client error.',
+	server: 'The server failed to fulfill the request.',
+} as const
+
 /**
  * Input of {@link createHttpException}: a status code plus any (possibly partial)
  * problem details members.
@@ -86,6 +92,12 @@ export type HttpExceptionInit = {
 	detail?: string
 	instance?: string
 	[extension: string]: unknown
+}
+
+function assertErrorStatus(status: number): void {
+	if (!Number.isInteger(status) || status < 400 || status > 599) {
+		throw new RangeError(`Expected a 4xx or 5xx status code, got ${status}`)
+	}
 }
 
 /**
@@ -106,9 +118,7 @@ export function createHttpException(
 	{ status, type = 'about:blank', instance, title, detail, ...extensions }: HttpExceptionInit,
 	options?: HttpExceptionOptions,
 ): HttpException {
-	if (!Number.isInteger(status) || status < 400 || status > 599) {
-		throw new RangeError(`Expected a 4xx or 5xx status code, got ${status}`)
-	}
+	assertErrorStatus(status)
 
 	const Exception = exceptionsByStatus[status]
 	if (Exception) {
@@ -119,8 +129,8 @@ export function createHttpException(
 		type,
 		// Codes outside `HttpStatus` are still valid HTTP; the union only lists registered ones.
 		status: status as HttpStatusCode,
-		title: title ?? getStatusPhrase(status) ?? (status < 500 ? 'Client Error' : 'Server Error'),
-		detail: detail ?? '',
+		title: title || (getStatusPhrase(status) ?? (status < 500 ? 'Client Error' : 'Server Error')),
+		detail: detail ?? DEFAULT_DETAILS[status < 500 ? 'client' : 'server'],
 		...(instance === undefined ? {} : { instance }),
 		...extensions,
 	}
